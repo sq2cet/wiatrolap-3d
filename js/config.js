@@ -67,18 +67,19 @@ for (const e of ROOM.electrical) if (!e.ceiling && !e.fin) e.h -= ROOM.screed; /
 
 // Furniture layout (drag with the mouse): x, y = base centre on the plan (cm),
 // rot = rotation in degrees (0 = furniture front faces down the plan), elev = mounting height (cm).
+// Owner's default layout (JSON export from the page, 2026-12-29).
 export const LAYOUT = [
   // two IKEA PAX 100 × 58 × 236 with FORSAND white hinged doors filling the 200 cm niche
-  { id: 'pax-1', type: 'pax-100-58', label: 'szafa od garażu', x: 50, y: 420, rot: 180 },
-  { id: 'pax-2', type: 'pax-100-58', label: 'szafa od holu', x: 150, y: 420, rot: 180 },
-  // hall set on the garage wall between the entrance corner and the switches: shoe bench + wall panel with hooks
-  { id: 'lawka', type: 'garderoba-lawka-70', x: 18, y: 85, rot: 90 },
-  { id: 'panel', type: 'garderoba-panel', x: 10, y: 91.5, rot: 90, elev: 77 },
-  // LED mirror Monaco 80 × 150 on the hall-passage wall, opposite the bench
+  { id: 'pax-1', type: 'pax-100-58', label: 'szafa od garażu', x: 50, y: 420, rot: 180, joints: { prawe: 10 } },
+  { id: 'pax-2', type: 'pax-100-58', label: 'szafa od holu', x: 150, y: 420, rot: 180, joints: { prawe: 6 } },
+  // hall set on the entrance wall, between the garage-side corner and the entrance door: shoe bench + wall panel with hooks
+  { id: 'lawka', type: 'garderoba-lawka-70', x: 35, y: 18, rot: 0 },
+  { id: 'panel', type: 'garderoba-panel', x: 34.6, y: 10, rot: 0, elev: 76 },
+  // LED mirror Monaco 80 × 150 on the hall-passage wall
   { id: 'lustro', type: 'lustro-monaco', x: 198.55, y: 120, rot: -90, elev: 55 },
   // ---- sockets (box centre = elev + 4.25; raw heights from the photos minus the screed) ----
   // (the photos also show a box on the hall-passage wall ~133 from the entrance corner, under the mirror — removed by the owner)
-  // garage wall, ~140 from the garage door jamb, ~47 raw (behind the bench)
+  // garage wall, ~140 from the garage door jamb, ~47 raw
   { id: 'gn-2', type: 'gniazdo', x: 1.1, y: 92, rot: 90, elev: 25.75 },
   // niche wall, ~77 from the hall-passage corner, ~46 raw (behind the wardrobe)
   { id: 'gn-3', type: 'gniazdo', x: 123, y: 448.9, rot: 180, elev: 24.75 },
