@@ -16,7 +16,9 @@ door to the garage and an open passage to the hall on the long walls, a 200 cm n
 room has artificial light only; the open entrance door shows the landscape. Electrical boxes from the construction
 photos (switches fixed, sockets movable; three boxes removed by the owner). Furniture (all movable): two IKEA PAX 100 × 58 × 236 wardrobes with white
 FORSAND hinged doors filling the niche, a Monaco 80 × 150 LED-backlit mirror, and a hall set — a bench with a shoe
-cabinet and an upholstered seat plus a wall panel with a shelf and hooks (oak + black).
+cabinet and an upholstered seat plus a wall panel with a shelf and hooks (oak + black). FAKRO LWT Super Thermo attic stairs
+(70 × 100, 4 segments) in the ceiling: placed by the owner, the lid and the ladder unfold by dragging or from the panel and
+stop at the first obstacle.
 
 ## Running locally
 
@@ -43,6 +45,7 @@ so every visitor has their own layout. "Kopiuj układ (JSON)" copies the current
 | Move a piece | drag it |
 | Rotate a piece | right button / Ctrl + drag, the orange ring, keys R (90°), Q/E (15°) |
 | Doors, drawers, lids | drag the part |
+| Attic stairs | drag the lid along the unfolding direction, or "Rozłóż" / "Złóż" in the panel |
 
 ## Conventions (carried over from gabinet-3d)
 
@@ -69,6 +72,8 @@ Behaviour
   wall, opening outwards onto the landscape; it is left out of the room-door panel.
 - Wall-hung items hide together with their wall in the cutaway view (a wall lamp — the LED mirror — comes back lit).
 - Wall-hung items have an adjustable height; ceiling items an adjustable drop.
+- A joint may list rigid `parts` (hinge.parts()) checked one by one for collisions (the attic ladder's segments).
+- Attic stairs are clipped at the ceiling plane (`renderer.localClippingEnabled`): the box and the folded ladder are never seen.
 - All stored state is validated on load (`fix()` in app.js): unknown values fall back to defaults.
 
 Look
@@ -129,6 +134,9 @@ assets/taras/           terrace decking tiles (engine; unused here — no terrac
 - Monaco LED mirror 80 × 150: alasta.pl product page (AGC MIROX 4 mm glass, 25 mm off the wall, polished trapezoid
   edge, 12 V LED strip behind the glass, neutral white, no built-in switch); the corner radius (~10 cm) is not given
   and was estimated from the product photo.
+- FAKRO LWT Super Thermo attic stairs, 4 segments, 70 × 100: sklep.fakro.pl product page (box 68 × 98 × 22, lid 8 cm,
+  room height 258–280, C = 118 cm, steps 8 cm deep every 25 cm, step length 34 cm); the ladder angle (~67°, C taken from
+  the hinge-side edge), the rail section and equal segments are assumptions; mechanism and handrail simplified.
 - Hall set (bench with shoe cabinet + wall panel): the seller's data (70 × 36 cm, 146 cm overall, chipboard in natural
   oak and black); seat height, door and shelf widths and the panel height traced from the product photos.
 - Floor: Ceramika Paradyż U101 Grys 60 × 60 matt glazed porcelain, as in the bathroom (owner), also on the garage

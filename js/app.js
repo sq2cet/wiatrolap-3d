@@ -119,6 +119,7 @@ const lay = id => ({ ...LAYOUT.find(l => l.id === id), ...(state.layout[id] || {
 // ---------- scene ----------
 const canvas = $('c'), stage = $('stage');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, stencil: true });
+renderer.localClippingEnabled = true; // attic stairs: parts above the ceiling plane are clipped
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.VSMShadowMap; // soft penumbrae (blurred shadow map)
 renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.95;
@@ -323,6 +324,13 @@ function jointBox(o) {
 }
 // Whether the part in its current position hits a wall, the sill or another piece — returns the obstacle name
 function jointBlocked(it, o) {
+  // hinge.parts(): several rigid parts checked one by one (attic ladder segments) — one box around the whole folding
+  // ladder would be far larger than the ladder itself and stop it on things it never touches
+  const parts = o.userData.hinge?.parts?.();
+  if (parts) { for (const p of parts) { const r = partBlocked(it, p, o.userData.hinge); if (r) return r; } return null; }
+  return partBlocked(it, o, o.userData.hinge);
+}
+function partBlocked(it, o, hinge) {
   const lb = jointBox(o); if (lb.isEmpty()) return null;
   o.updateWorldMatrix(true, false);
   const mw = o.matrixWorld, pts = [];
@@ -330,7 +338,7 @@ function jointBlocked(it, o) {
     pts.push(new THREE.Vector3(x, y, z).applyMatrix4(mw).divideScalar(CM));
   const tol = 0.3;
   if (pts.some(p => p.x < RB.x0 - tol || p.x > RB.x1 + tol || p.z < RB.y0 - tol || p.z > RB.y1 + tol)) return 'ściana';
-  if (o.userData.hinge.wallsOnly) return null; // laptop lid: checking walls is enough
+  if (hinge.wallsOnly) return null; // laptop lid: checking walls is enough
   // floor projection of the part as a rectangle aligned to its x axis — built from all 8 corners, so it also works
   // for tilted parts (sofa storage lid)
   const ex = new THREE.Vector3(1, 0, 0).transformDirection(mw), a = Math.atan2(-ex.z, ex.x), ca = Math.cos(a), sa = Math.sin(a);
@@ -897,6 +905,7 @@ panel.innerHTML = [
     <b>Oświetlenie:</b> trzy oczka natynkowe GX53 w rzędzie wzdłuż pomieszczenia, jak w łazience (Ø8,2 × 6 cm), na jednym włączniku; rozmieszczone symetrycznie między ścianą z drzwiami wejściowymi a frontem szaf (390 cm): co 130 cm, 65 cm od ściany i od szaf (właściciel).<br>
     <b>Szafy:</b> 2 × IKEA PAX 100 × 58 × 236 z drzwiami FORSAND białymi 50 × 229 (razem 200 × 60 cm, wnęka 200 po tynkach — właściciel); w środku półka i drążek; bez uchwytów (założenie). Drzwi się otwierają.<br>
     <b>Lustro:</b> alasta.pl Monaco 80 × 150, tafla AGC MIROX 4 mm, 25 mm od ściany, krawędź szlifowana i polerowana, taśma LED 12 V za taflą (poświata na ścianie), barwa neutralna, bez własnego włącznika — na łącznik ścienny (dane producenta); promień narożników ~10 cm ze zdjęcia (nie podany).<br>
+    <b>Schody strychowe:</b> FAKRO LWT Super Thermo, 4-segmentowe, otwór 70 × 100 (wybór właściciela): skrzynka 68 × 98 × 22, biała klapa 8 cm ~5 mm poniżej sufitu, drabinka sosnowa, stopnie 8 cm co 25 cm, długość stopni 34 cm, wysokość pomieszczenia 258–280 cm (nóżki przycinane), C = 118 cm (dane producenta). Kąt drabinki ~67° z C liczonego od krawędzi otworu po stronie zawiasu, przekrój boczków, równe segmenty — założenia; mechanizm i poręcz uproszczone. Położenie ustawia właściciel; rozkładanie zatrzymuje się na przeszkodzie.<br>
     <b>Garderoba:</b> zestaw ławka z szafką na buty i siedziskiem + panel z półką i trzema haczykami: 70 × 36, wysokość zestawu 146 cm, płyta wiórowa dąb + czerń (dane sprzedawcy); ławka 49 cm z czarnym siedziskiem, drzwiczki z lamelami 40 cm i otwarta półka 30 cm, panel 57 × 95 zawieszony 76 cm nad podłogą — proporcje ze zdjęć. Zestaw stoi przy ścianie z drzwiami wejściowymi, od strony garażu (układ właściciela).</div>
     <button class="chip" id="reset-all">Przywróć wszystkie ustawienia</button>`, false),
 ].join('');
@@ -973,7 +982,7 @@ function renderItems() {
   $('items').innerHTML = LAYOUT.filter(l => items.has(l.id)).map(l => {
     const it = items.get(l.id), d = it.def.dims, cur = lay(l.id);
     return `<div class="item" data-sel="${selected === l.id}">
-      <button class="nm" data-sel-id="${l.id}">${l.parent ? '↳ ' : ''}${esc(it.def.name)}${l.label ? ` — ${esc(l.label)}` : ''}<small>${it.def.ceiling ? `Ø${it.def.diam ?? d.w} cm · ${it.def.dropRange?.[0] === it.def.dropRange?.[1] ? 'na suficie' : `zwis ${dropOf(it.def, cur)} cm`}` : `${d.w} × ${d.d} × ${d.h} cm`}</small></button>
+      <button class="nm" data-sel-id="${l.id}">${l.parent ? '↳ ' : ''}${esc(it.def.name)}${l.label ? ` — ${esc(l.label)}` : ''}<small>${it.def.ceiling ? `${it.def.rect ? `${d.w} × ${d.d}` : `Ø${it.def.diam ?? d.w}`} cm · ${it.def.dropRange?.[0] === it.def.dropRange?.[1] ? 'na suficie' : `zwis ${dropOf(it.def, cur)} cm`}` : `${d.w} × ${d.d} × ${d.h} cm`}</small></button>
       <label class="tg" title="Widoczny"><input type="checkbox" data-vis="${l.id}" ${cur.hidden ? '' : 'checked'} aria-label="Pokaż ${esc(it.def.name)}"></label></div>`;
   }).join('');
   renderSel(true);
