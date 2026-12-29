@@ -49,8 +49,7 @@ export const ROOM = {
     // garage wall, 32 cm from the garage door jamb, ~129 raw (light switch). The photos show a second box 63 cm from the
     // jamb — removed by the owner
     { wall: 3, offset: 250, h: 129, kind: 'lacznik' },
-    // entrance wall, high in the corner above the door (~251 raw); purpose unknown → bare box
-    { wall: 0, offset: 192, h: 251, kind: 'puszka' },
+    // (the photos also show a box high in the corner above the entrance door, ~251 raw — removed by the owner)
     // three ceiling spots in a row along the room, as in the bathroom (surface GX53, one switch); spaced evenly between
     // the entrance wall and the wardrobe fronts (390 cm, owner): 130 apart, half a spacing (65) at each end
     { ceiling: true, x: 100, y: 65, kind: 'spot' },

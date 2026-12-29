@@ -14,7 +14,7 @@ The user interface is in Polish.
 WIKĘD Prima Termo entrance door (pattern 26I, anthracite, opening outwards — fixed, not configurable), a white room
 door to the garage and an open passage to the hall on the long walls, a 200 cm niche at the far end. No windows: the
 room has artificial light only; the open entrance door shows the landscape. Electrical boxes from the construction
-photos (switches fixed, sockets movable; two boxes removed by the owner). Furniture (all movable): two IKEA PAX 100 × 58 × 236 wardrobes with white
+photos (switches fixed, sockets movable; three boxes removed by the owner). Furniture (all movable): two IKEA PAX 100 × 58 × 236 wardrobes with white
 FORSAND hinged doors filling the niche, a Monaco 80 × 150 LED-backlit mirror, and a hall set — a bench with a shoe
 cabinet and an upholstered seat plus a wall panel with a shelf and hooks (oak + black).
 
