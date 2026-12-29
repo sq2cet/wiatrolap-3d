@@ -85,16 +85,18 @@ export const monaco = {
     const back = new THREE.MeshStandardMaterial({ color: 0x2a2a2a, roughness: 0.8 });
     box(g, MW - 16, MH - 16, GAP, 0, cy, z0 + GAP / 2, back);
     // glass: rounded slab with a polished edge (lighter, slightly green) and the reflecting face in front
-    const edge = new THREE.MeshPhysicalMaterial({ color: 0xcfdcd6, roughness: 0.15, transmission: 0, metalness: 0.2 });
+    // polygon offset: the slab's front face sits right behind the reflecting face — pushed back in depth so it can never
+    // win the depth test against it (z-fighting showed as a green-grey wedge across the mirror at some camera angles)
+    const edge = new THREE.MeshPhysicalMaterial({ color: 0xcfdcd6, roughness: 0.15, transmission: 0, metalness: 0.2, polygonOffset: true, polygonOffsetFactor: 4, polygonOffsetUnits: 4 });
     const slab = new THREE.Mesh(new THREE.ExtrudeGeometry(roundRect(MW * CM, MH * CM, MR * CM), { depth: GL * CM, bevelEnabled: true, bevelThickness: 0.08 * CM, bevelSize: 0.25 * CM, bevelSegments: 1, curveSegments: 12 }), edge);
-    slab.position.set(0, cy * CM, (z0 + GAP) * CM); g.add(slab);
+    slab.position.set(0, cy * CM, (z0 + GAP - 0.3) * CM); // 3 mm back, so the reflecting face stays within the 25 + 4 mm depth g.add(slab);
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     const rf = new Reflector(new THREE.ShapeGeometry(roundRect((MW - 0.6) * CM, (MH - 0.6) * CM, (MR - 0.3) * CM), 12), {
       color: 0x777b7a, clipBias: 0.002, multisample: 4, // see the bathroom mirror: slightly below mid-grey = silver
       textureWidth: Math.round(window.innerWidth * dpr), textureHeight: Math.round(window.innerHeight * dpr),
     });
     rf.getRenderTarget().stencilBuffer = true; // the outside / hall behind the openings are stencil-masked in the reflection too
-    rf.position.set(0, cy * CM, (z0 + GAP + GL + 0.09) * CM);
+    rf.position.set(0, cy * CM, (z0 + GAP + GL) * CM); // ~2 mm in front of the slab face (bevel 0.8 mm): no z-fighting
     rf.userData.dispose = () => rf.dispose();
     const render = rf.onBeforeRender;
     rf.onBeforeRender = function (...a) { const undo = mirrorHooks.before?.(); render.apply(this, a); undo?.(); };

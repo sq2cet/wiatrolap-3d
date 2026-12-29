@@ -343,7 +343,9 @@ export class Outside {
     // corridor behind the door: a box seen from inside, permanently lit (emissive)
     const g = new THREE.Group();
     const L = 3.6, Wd = 1.5, H = d.H;
-    const wall = through(new THREE.MeshStandardMaterial({ color: 0xe9e5de, emissive: 0xe9e5de, emissiveIntensity: 0.32, roughness: 0.9, side: THREE.BackSide }), STENCIL.door);
+    // polygon offset: the box's bottom face lies 2 mm under the corridor floor — pushed back in depth so it never covers
+    // the floor (with a coarse depth buffer the corridor looked all white behind the door at some camera angles)
+    const wall = through(new THREE.MeshStandardMaterial({ color: 0xe9e5de, emissive: 0xe9e5de, emissiveIntensity: 0.32, roughness: 0.9, side: THREE.BackSide, polygonOffset: true, polygonOffsetFactor: 4, polygonOffsetUnits: 4 }), STENCIL.door);
     const box = late(new THREE.Mesh(new THREE.BoxGeometry(Wd, H, L), wall));
     box.position.set(-Wd / 2, H / 2, 0); g.add(box);
     // floor: d.floor = a tile from FLOORS (assets/plytki, texture block d.floor.size cm — the garage), otherwise vinyl
