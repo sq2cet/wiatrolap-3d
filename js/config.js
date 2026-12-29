@@ -75,9 +75,9 @@ export const LAYOUT = [
   // hall set on the entrance wall, between the garage-side corner and the entrance door: shoe bench + wall panel with hooks
   { id: 'lawka', type: 'garderoba-lawka-70', x: 35, y: 18, rot: 0 },
   { id: 'panel', type: 'garderoba-panel', x: 34.6, y: 10, rot: 0, elev: 76 },
-  // FAKRO LWT attic stairs 70 × 100 in the ceiling (placed by the owner; start: between the 2nd and 3rd spot, the ladder
-  // unfolding towards the entrance)
-  { id: 'schody', type: 'fakro-lwt-70x100', x: 100, y: 260, rot: 180 },
+  // FAKRO LWT attic stairs 70 × 100 in the ceiling, placed by the owner next to the garage wall, the ladder unfolding
+  // towards the entrance (folded by default)
+  { id: 'schody', type: 'fakro-lwt-70x100', x: 54.6, y: 262.2, rot: 180, drop: 1, joints: { schody: 0 } },
   // LED mirror Monaco 80 × 150 on the hall-passage wall
   { id: 'lustro', type: 'lustro-monaco', x: 198.55, y: 120, rot: -90, elev: 55 },
   // ---- sockets (box centre = elev + 4.25; raw heights from the photos minus the screed) ----
