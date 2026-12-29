@@ -1,0 +1,8 @@
+# construction photos and helper scripts — local only
+ref/
+# test harness
+_t.html
+# unused old panorama
+assets/widok.jpg
+.DS_Store
+_m.html
