@@ -61,12 +61,17 @@ export const fakroLwt = {
     // shown only while the lid is open); white trim covering the gap to the plaster
     const hole = new THREE.Mesh(new THREE.PlaneGeometry(IW * CM, IL * CM), M.dark);
     hole.rotation.x = Math.PI / 2; hole.position.y = (top - 0.15) * CM; hole.visible = false; g.add(hole);
+    // seen from above (ceiling hidden) the closed hatch is one white panel over the whole opening; faces up only, so it is
+    // invisible from below; hidden while open (the ladder is seen through the opening)
+    const lidTop = new THREE.Mesh(new THREE.PlaneGeometry(OW * CM, OL * CM), M.lid);
+    lidTop.rotation.x = -Math.PI / 2; lidTop.position.y = (top - 0.06) * CM; g.add(lidTop);
     for (const s of [-1, 1]) {
-      box(g, 1, 0.8, OL + 2, s * (OW / 2 + 0.5), top - 0.4, 0, M.lid);
-      box(g, OW, 0.8, 1, 0, top - 0.4, s * (OL / 2 + 0.5), M.lid);
+      box(g, 1, 0.8, OL + 2, s * (OW / 2 + 0.5), top - 0.45, 0, M.lid);
+      box(g, OW, 0.8, 1, 0, top - 0.45, s * (OL / 2 + 0.5), M.lid);
     }
     // the moving part: pivot at the lid's bottom edge on the hinge end (−z); the ladder unfolds towards +z
     const zP = -IL / 2 + 0.3, yP = top - SINK;
+    let cur = 0;
     const segs = [], parts = []; // parts: rigid pieces with fixed boxes (userData.lb, metres) for the collision check
     const part = (parent, x0, x1, y0, y1, z0, z1) => {
       const p = new THREE.Object3D(); p.userData.lb = new THREE.Box3(new THREE.Vector3(x0, y0, z0).multiplyScalar(CM), new THREE.Vector3(x1, y1, z1).multiplyScalar(CM));
@@ -74,8 +79,11 @@ export const fakroLwt = {
     };
     const lid = joint(g, 0, yP, zP, {
       key: 'schody', slide: true, k: 0.8, max: 100, def: 0, dynamic: true, parts: () => parts,
+      // closed: a drag on the lid moves the whole hatch, only the catch end (last 15 cm, the pole's hook) opens it;
+      // open: any drag on the lid or the ladder folds / unfolds it
+      zone: pt => (cur > 0 || lid.worldToLocal(pt.clone()).z / CM > IL - 15 ? null : 'move'),
       drive: v => {
-        hole.visible = v > 0.5;
+        cur = v; hole.visible = v > 0.5; lidTop.visible = !hole.visible;
         lid.rotation.x = ANG * Math.min(1, v / LID_V);
         for (let i = 1; i < NSEG; i++) { // segment i opens over its own share of 35–100
           const a = Math.max(0, Math.min(1, (v - LID_V - (i - 1) * (100 - LID_V) / (NSEG - 1)) / ((100 - LID_V) / (NSEG - 1))));
@@ -86,6 +94,7 @@ export const fakroLwt = {
     // lid: white, 8 cm, with a dark catch for the opening pole at the free end
     box(lid, IW - 0.6, LT, IL - 0.6, 0, LT / 2, IL / 2, M.lid, { r: 0.4 });
     box(lid, 3, 0.6, 5, 0, -0.3, IL - 6, M.metal);
+
     part(lid, -IW / 2, IW / 2, -0.6, LT, 0, IL);
     // ladder length: from the lid's top to where the rails' lower edge meets the floor at the ladder angle
     const z0 = 2, Yp = H - SINK; // rails start 2 cm from the hinge end; pivot height above the floor
