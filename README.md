@@ -122,7 +122,7 @@ assets/taras/           terrace decking tiles (engine; unused here — no terrac
 - Entrance door: the door offer (WIKĘD Prima Termo 26I, Prima ALU frame 100 × 210, anthracite structure,
   inox plate and lever, separate upper lock) and photos of the installed door.
 - Ceiling spots: the same surface GX53 spots as in [lazienka-3d](https://github.com/sq2cet/lazienka-3d), three in a row
-  along the room, 150 cm apart (assumed).
+  along the room, spaced evenly between the entrance wall and the wardrobe fronts (130 cm apart, 65 cm from each end — owner).
 - IKEA PAX 100 × 58 × 236 frames with FORSAND 50 × 229 doors: ikea.com; interior (shelf + rail) and no handles assumed.
 - Monaco LED mirror 80 × 150: alasta.pl product page (AGC MIROX 4 mm glass, 25 mm off the wall, polished trapezoid
   edge, 12 V LED strip behind the glass, neutral white, no built-in switch); the corner radius (~10 cm) is not given

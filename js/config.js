@@ -51,10 +51,11 @@ export const ROOM = {
     { wall: 3, offset: 281, h: 129, kind: 'lacznik' },
     // entrance wall, high in the corner above the door (~251 raw); purpose unknown → bare box
     { wall: 0, offset: 192, h: 251, kind: 'puszka' },
-    // three ceiling spots in a row along the room, as in the bathroom (surface GX53, one switch)
-    { ceiling: true, x: 100, y: 75, kind: 'spot' },
-    { ceiling: true, x: 100, y: 225, kind: 'spot' },
-    { ceiling: true, x: 100, y: 375, kind: 'spot' },
+    // three ceiling spots in a row along the room, as in the bathroom (surface GX53, one switch); spaced evenly between
+    // the entrance wall and the wardrobe fronts (390 cm, owner): 130 apart, half a spacing (65) at each end
+    { ceiling: true, x: 100, y: 65, kind: 'spot' },
+    { ceiling: true, x: 100, y: 195, kind: 'spot' },
+    { ceiling: true, x: 100, y: 325, kind: 'spot' },
   ],
 };
 
