@@ -2,7 +2,8 @@
 
 An interactive 3D model of a vestibule (200 × 450 cm finished, 260 cm high) that runs in the browser, built with
 Three.js. It reuses the engine of [salon-3d](https://github.com/sq2cet/salon-3d) and the finishes of
-[gabinet-3d](https://github.com/sq2cet/gabinet-3d) (vinyl floors, wall paint, room door, the view outside): orbit and
+[gabinet-3d](https://github.com/sq2cet/gabinet-3d) (wall paint, room door, the view outside) and the floor tiles of
+[lazienka-3d](https://github.com/sq2cet/lazienka-3d): orbit and
 zoom the view, drag furniture around, open the entrance door, the garage door, the wardrobe doors and the shoe cabinet
 by dragging them, change wall paint, flooring and the lighting (three ceiling spots on one switch with a dimmer, the
 LED mirror on its own switch) in the side panel.
@@ -13,7 +14,7 @@ The user interface is in Polish.
 WIKĘD Prima Termo entrance door (pattern 26I, anthracite, opening outwards — fixed, not configurable), a white room
 door to the garage and an open passage to the hall on the long walls, a 200 cm niche at the far end. No windows: the
 room has artificial light only; the open entrance door shows the landscape. Electrical boxes from the construction
-photos (switches fixed, sockets movable). Furniture (all movable): two IKEA PAX 100 × 58 × 236 wardrobes with white
+photos (switches fixed, sockets movable; two boxes removed by the owner). Furniture (all movable): two IKEA PAX 100 × 58 × 236 wardrobes with white
 FORSAND hinged doors filling the niche, a Monaco 80 × 150 LED-backlit mirror, and a hall set — a bench with a shoe
 cabinet and an upholstered seat plus a wall panel with a shelf and hooks (oak + black).
 
@@ -95,11 +96,12 @@ index.html              page, styles, importmap
 js/config.js            room geometry (plan, openings, electrical fixtures) and the default layout, in cm
 js/room.js              walls, floor, ceiling, door, window, skirting, sockets; cutaway (hiding walls facing the camera)
 js/outside.js           the world outside the window (terrace, lawn, meadow, forest, sky) and the corridor behind the door
-js/textures.js          vinyl floor textures; GPU resource disposal helpers
+js/textures.js          floor tile textures; GPU resource disposal helpers
 js/app.js               scene, state, settings panel, collisions, dragging, lighting and the sun
 js/furniture/common.js  shared materials and geometry helpers; the furniture module contract
 js/furniture/*.js       one module per piece, registered in index.js
-assets/podlogi/         Quick-Step vinyl plank textures (colour, relief, thumbnail)
+assets/plytki/          floor tile textures (colour, relief, thumbnail)
+assets/podlogi/         the vinyl planks seen in the hall behind the passage
 assets/taras/           terrace decking tiles (engine; unused here — no terrace)
 ```
 
@@ -129,4 +131,5 @@ assets/taras/           terrace decking tiles (engine; unused here — no terrac
   and was estimated from the product photo.
 - Hall set (bench with shoe cabinet + wall panel): the seller's data (70 × 36 cm, 146 cm overall, chipboard in natural
   oak and black); seat height, door and shelf widths and the panel height traced from the product photos.
-- Floors: Quick-Step Liv / Fuse vinyl (as in gabinet-3d).
+- Floor: Ceramika Paradyż U101 Grys 60 × 60 matt glazed porcelain, as in the bathroom (owner), also on the garage
+  floor seen through the garage door; the hall behind the passage keeps the office vinyl (Quick-Step Liv).

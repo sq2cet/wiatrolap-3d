@@ -164,7 +164,7 @@ const outside = (() => {
   if (winO) { const w = room.walls[winO.wall], u = winO.offset + winO.width / 2; win = { cx: (w.a[0] + w.d[0] * u) * CM, cz: (w.a[1] + w.d[1] * u) * CM, t: w.t * CM, deck: (ROOM.outside?.deckShift || 0) * CM, deckW: ROOM.outside?.deckW && ROOM.outside.deckW * CM, deckD: ROOM.outside?.deckD && ROOM.outside.deckD * CM }; }
   const doors = halls.map(o => {
     const dw = room.walls[o.wall], du = o.offset + o.width / 2;
-    return { x: (dw.a[0] + dw.d[0] * du - dw.n[0] * dw.t) * CM, z: (dw.a[1] + dw.d[1] * du - dw.n[1] * dw.t) * CM, rot: Math.atan2(-dw.n[1], dw.n[0]), H: H * CM };
+    return { x: (dw.a[0] + dw.d[0] * du - dw.n[0] * dw.t) * CM, z: (dw.a[1] + dw.d[1] * du - dw.n[1] * dw.t) * CM, rot: Math.atan2(-dw.n[1], dw.n[0]), H: H * CM, floor: o.hallFloor && FLOORS.find(f => f.id === o.hallFloor) };
   });
   return new Outside(scene, { win, doors });
 })();
@@ -469,7 +469,7 @@ const tileOn = () => state.wallTile !== 'none';
 function paintWalls(i) { for (const [k, c] of state.walls.entries()) if (i == null || i === k) room.setWallFinish(k, tileOn() ? state.wallTile : null, c); }
 function applyAll() {
   paintWalls();
-  room.setFloor(state.floor, state.floorDir); // the corridor behind the door keeps its own vinyl
+  room.setFloor(state.floor, 'sciana'); // square tiles: no laying direction; the hall behind the passage keeps its own vinyl
   outside.setTerrace(state.terrace);
   room.rebuildFixtures(state);
   room.ceiling.visible = state.view.ceiling;
@@ -863,8 +863,8 @@ panel.innerHTML = [
     ${room.spotLights.length ? '' : `<div><div class="lbl">Jasność (ściemniacz): <b id="l-pv"></b> %</div><input type="range" id="l-power" min="10" max="100" step="5" value="${state.light.power}" aria-label="Jasność lamp"></div>`}` : ''}
     ${room.spotLights.length ? `<div><div class="lbl">${room.spotLights.length > 1 ? `Oczka w suficie (${room.spotLights.length}, jeden włącznik)` : 'Oczko w suficie'}</div><div id="l-spots"></div></div>
     <div><div class="lbl">Jasność (ściemniacz): <b id="l-pv"></b> %</div><input type="range" id="l-power" min="10" max="100" step="5" value="${state.light.power}" aria-label="Jasność oczek"><div class="note">Ściemniacz wymaga ściemnialnych żarówek LED GX53.</div></div>` : ''}`, true),
-  sec('podloga', 'Podłoga', `<div class="note">Panele winylowe Quick-Step Liv i Fuse (klejone, 2,5 mm), układ klasyczny w pas — te same co w gabinecie.</div>
-    <div class="floors" id="floors"></div><div><div class="lbl">Kierunek desek</div><div class="row" id="fdir"></div></div>`, false),
+  sec('podloga', 'Podłoga', `<div class="note">Gres 60 × 60, fuga 2 mm, płytki od narożnika przy drzwiach wejściowych — te same co w łazience. Za drzwiami do garażu ta sama płytka.</div>
+    <div class="floors" id="floors"></div>`, false),
   terraceN ? sec('taras', 'Taras', `<div class="note">Deska kompozytowa Liderwood 14 × 300 cm, dwustronna (dwa kolory na jednym profilu), ułożona równolegle do elewacji.</div>
     <div class="floors" id="terraces"></div>`, false) : '',
   sec('sciany', 'Ściany', `<div${WALL_TILES.length ? '' : ' hidden'}><div class="lbl">Wykończenie</div><div id="wtile"></div></div>
@@ -893,7 +893,7 @@ panel.innerHTML = [
     <b>Wysokość ${H} cm</b> od gotowej podłogi. Wylewka z ogrzewaniem podłogowym ~${ROOM.screed} cm ponad stropem ze zdjęć — wysokości ze zdjęć przeliczone.<br>
     <b>Drzwi wejściowe:</b> WIKĘD Prima Termo, wzór 26I, struktura antracyt z obu stron, ościeżnica Prima ALU 100 × 210 cm (+15 cm poszerzenia Klinaryt pod progiem, schowane w wylewce), otwierane na zewnątrz, zawiasy po lewej patrząc od środka, szyld i klamka inox, osobny górny zamek (oferta na drzwi, zdjęcia). Rama osadzona w licu muru (zdjęcia), ocieplenie przed nią; strony świata nieznane — za otwartymi drzwiami umowny widok okolicy.<br>
     <b>Drzwi do garażu:</b> otwór 90 cm w murze (→ 86), białe jak drzwi w innych pokojach, zawiasy od strony wnęki, otwierane do wiatrołapu (szkic). <b>Przejście do holu:</b> 100 cm w murze (→ 96), bez drzwi. Położenie obu otworów nie jest zwymiarowane na szkicu — szacunek z bloczków na zdjęciach (ok. 230–320 cm od ściany wejściowej), przyjęty przez właściciela.<br>
-    <b>Elektryka (ze zdjęć budowy, wysokości liczone po warstwach bloczków ~25 cm i ich długości ~50 cm):</b> przy drzwiach wejściowych na ścianie od holu dwie puszki jedna nad drugą (~115 cm, łączniki światła); przy drzwiach do garażu łącznik ~112 cm, 32 cm od ościeżnicy (druga puszka obok — likwidowana, właściciel); gniazdka nisko (~30 cm) na ścianie od holu, na ścianie od garażu (za ławką) i we wnęce (za szafą); wysoko w narożniku nad drzwiami wejściowymi puszka o nieznanym przeznaczeniu. Gniazdka można przesuwać.<br>
+    <b>Elektryka (ze zdjęć budowy, wysokości liczone po warstwach bloczków ~25 cm i ich długości ~50 cm):</b> przy drzwiach wejściowych na ścianie od holu dwie puszki jedna nad drugą (~115 cm, łączniki światła); przy drzwiach do garażu łącznik ~112 cm, 32 cm od ościeżnicy (druga puszka obok — likwidowana, właściciel); gniazdka nisko (~30 cm) na ścianie od garażu (za ławką) i we wnęce (za szafą) — puszka pod lustrem na ścianie od holu likwidowana (właściciel); wysoko w narożniku nad drzwiami wejściowymi puszka o nieznanym przeznaczeniu. Gniazdka można przesuwać.<br>
     <b>Oświetlenie:</b> trzy oczka natynkowe GX53 w rzędzie wzdłuż pomieszczenia, jak w łazience (Ø8,2 × 6 cm), na jednym włączniku; rozmieszczone symetrycznie między ścianą z drzwiami wejściowymi a frontem szaf (390 cm): co 130 cm, 65 cm od ściany i od szaf (właściciel).<br>
     <b>Szafy:</b> 2 × IKEA PAX 100 × 58 × 236 z drzwiami FORSAND białymi 50 × 229 (razem 200 × 60 cm, wnęka 200 po tynkach — właściciel); w środku półka i drążek; bez uchwytów (założenie). Drzwi się otwierają.<br>
     <b>Lustro:</b> alasta.pl Monaco 80 × 150, tafla AGC MIROX 4 mm, 25 mm od ściany, krawędź szlifowana i polerowana, taśma LED 12 V za taflą (poświata na ścianie), barwa neutralna, bez własnego włącznika — na łącznik ścienny (dane producenta); promień narożników ~10 cm ze zdjęcia (nie podany).<br>
@@ -916,8 +916,7 @@ function renderTerraces() {
   $('terraces').innerHTML = TERRACES.map(t => `<button class="floor" data-ter="${t.id}" aria-pressed="${t.id === state.terrace}" title="Liderwood ${t.code} — ${esc(t.name)}"><img alt="" src="assets/taras/${t.id}-t.jpg"><span>${esc(t.name)}<small style="display:block;color:var(--mute)">${t.code}</small></span></button>`).join('');
 }
 function renderFloors() {
-  $('fdir').innerHTML = [['okno', 'W stronę okien tarasowych'], ['sciana', 'Wzdłuż ściany z oknami tarasowymi']].map(([v, n]) => `<button class="chip" data-fdir="${v}" aria-pressed="${v === state.floorDir}">${n}</button>`).join('');
-  $('floors').innerHTML = FLOORS.map(f => `<button class="floor" data-f="${f.id}" aria-pressed="${f.id === state.floor}" title="Quick-Step ${f.line} ${f.name} — ${f.code}, deska ${f.plank}"><img alt="" loading="lazy" src="${floorThumb(f.id)}"><span>${esc(f.name)}<small style="display:block;color:var(--mute)">${f.line} · ${f.code}</small></span></button>`).join('');
+  $('floors').innerHTML = FLOORS.map(f => `<button class="floor" data-f="${f.id}" aria-pressed="${f.id === state.floor}" title="${f.line} ${f.name} — ${f.code}, ${f.tile}"><img alt="" loading="lazy" src="${floorThumb(f.id)}"><span>${esc(f.name)}<small style="display:block;color:var(--mute)">${f.line} · ${f.code}</small></span></button>`).join('');
 }
 function renderFixed() {
   $('sk-c').innerHTML = swatches('skc', [['Białe', '#f2f1ee'], ['Jak ściana', 'wall'], ['Dąb', '#b98a55'], ['Czarne', '#1c1c1e'], ['Grafit', '#3d3f42']], state.skirting.color)
@@ -1055,8 +1054,7 @@ panel.addEventListener('click', e => {
   const g = b.dataset.g, v = b.dataset.v;
   if (b.dataset.w != null) { activeWall = +b.dataset.w; renderWalls(); return; }
   if (b.dataset.ter) { state.terrace = b.dataset.ter; outside.setTerrace(state.terrace); panel.querySelectorAll('.floor[data-ter]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.ter === state.terrace))); save(); return; }
-  if (b.dataset.fdir) { state.floorDir = b.dataset.fdir; room.setFloor(state.floor, state.floorDir); renderFloors(); save(); return; }
-  if (b.dataset.f) { state.floor = b.dataset.f; room.setFloor(state.floor, state.floorDir); panel.querySelectorAll('.floor[data-f]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.f === state.floor))); save(); return; }
+  if (b.dataset.f) { state.floor = b.dataset.f; room.setFloor(state.floor, 'sciana'); panel.querySelectorAll('.floor[data-f]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.f === state.floor))); save(); return; }
   if (b.dataset.selId) { select(b.dataset.selId); return; }
   if (b.dataset.jk) {
     const it = items.get(selected), o = jointObj(it, b.dataset.jk); if (!o) return;

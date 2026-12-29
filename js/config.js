@@ -35,7 +35,7 @@ export const ROOM = {
       hinge: 'start', swing: 'out', fixed: { style: 'wiked-26i', color: '#36393d', handle: 'Stal' } },
     // Garage door: 90 raw → 86, white as the other interior doors; hinges on the niche side, opens into the vestibule
     // (sketch). Estimated 230…320 cm raw from the entrance wall → offset from the niche corner 132.
-    { id: 'drzwi-garaz', name: 'Drzwi do garażu', type: 'door', wall: 3, offset: 132, width: 86, height: 207, hinge: 'start', swing: 'in' },
+    { id: 'drzwi-garaz', name: 'Drzwi do garażu', type: 'door', wall: 3, offset: 132, width: 86, height: 207, hinge: 'start', swing: 'in', hallFloor: 'paradyz-u101-grys' },
     // Open passage to the hall: 100 raw → 96, estimated 225…325 raw from the entrance wall
     { id: 'przejscie', name: 'Przejście do holu', type: 'passage', wall: 1, offset: 227, width: 96, height: 210 },
   ],
@@ -78,8 +78,7 @@ export const LAYOUT = [
   // LED mirror Monaco 80 × 150 on the hall-passage wall, opposite the bench
   { id: 'lustro', type: 'lustro-monaco', x: 198.55, y: 120, rot: -90, elev: 55 },
   // ---- sockets (box centre = elev + 4.25; raw heights from the photos minus the screed) ----
-  // hall-passage wall, ~133 from the entrance corner, ~45 raw
-  { id: 'gn-1', type: 'gniazdo', x: 198.9, y: 133, rot: -90, elev: 23.75 },
+  // (the photos also show a box on the hall-passage wall ~133 from the entrance corner, under the mirror — removed by the owner)
   // garage wall, ~140 from the garage door jamb, ~47 raw (behind the bench)
   { id: 'gn-2', type: 'gniazdo', x: 1.1, y: 92, rot: 90, elev: 25.75 },
   // niche wall, ~77 from the hall-passage corner, ~46 raw (behind the wardrobe)

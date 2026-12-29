@@ -75,7 +75,7 @@ export class Room {
     this.walls = [];
     // shared materials (keep): not disposed when fixtures are rebuilt
     this.hiddenMat = keep(new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false })); // invisible, but casts shadows
-    this.floorMat = keep(new THREE.MeshStandardMaterial({ roughness: 0.85, bumpScale: 1.5, envMapIntensity: 0.5 })); // matte vinyl; less ambient light keeps the colour closer to the sample
+    this.floorMat = keep(new THREE.MeshStandardMaterial({ roughness: 0.8, bumpScale: 1.2, envMapIntensity: 0.5 })); // matte tiles; less ambient light keeps the colour closer to the sample
     // wall section and facade (top, ends, outer face): the same white, lit by the sky and the lamps but not by the sun —
     // in the cutaway view low sun tinted these cut faces orange, which reads as a colour of the wall, not as light
     this.sectionMat = keep(new THREE.MeshStandardMaterial({ color: 0xeeeeea, roughness: 0.93, envMapIntensity: 0.6 }));
