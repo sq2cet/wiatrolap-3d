@@ -46,9 +46,9 @@ export const ROOM = {
     // hall-passage wall, 17 cm from the entrance corner: two stacked boxes ~132 raw (light switches)
     { wall: 1, offset: 17, h: 135.5, kind: 'lacznik' },
     { wall: 1, offset: 17, h: 128.5, kind: 'lacznik' },
-    // garage wall, 32 and 63 cm from the garage door jamb, ~129 raw (assumed: light switches)
+    // garage wall, 32 cm from the garage door jamb, ~129 raw (light switch). The photos show a second box 63 cm from the
+    // jamb — removed by the owner
     { wall: 3, offset: 250, h: 129, kind: 'lacznik' },
-    { wall: 3, offset: 281, h: 129, kind: 'lacznik' },
     // entrance wall, high in the corner above the door (~251 raw); purpose unknown → bare box
     { wall: 0, offset: 192, h: 251, kind: 'puszka' },
     // three ceiling spots in a row along the room, as in the bathroom (surface GX53, one switch); spaced evenly between
