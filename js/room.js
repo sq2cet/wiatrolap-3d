@@ -311,8 +311,13 @@ export class Room {
         leaf.updateWorldMatrix(true, true);
         for (const m of meshes) {
           box.copy(m.geometry.boundingBox);
-          for (let k = 0; k < 8; k++) {
-            v.set(k & 1 ? box.max.x : box.min.x, k & 2 ? box.max.y : box.min.y, k & 4 ? box.max.z : box.min.z).applyMatrix4(m.matrixWorld).divideScalar(CM);
+          // corners, plus points every ~10 cm along the long edges of big parts (the leaf itself): a thin obstacle (an attic
+          // ladder rail) can stand in the swing without containing a corner
+          const nx = Math.max(1, Math.ceil((box.max.x - box.min.x) / (10 * CM))), ny = Math.max(1, Math.ceil((box.max.y - box.min.y) / (10 * CM)));
+          for (let k = 0; k < 2 * (nx + 1) * (ny + 1); k++) { // both faces (q = 0, 1)
+            const i = k % (nx + 1), j = Math.floor(k / (nx + 1)) % (ny + 1), q = Math.floor(k / ((nx + 1) * (ny + 1)));
+            if (i > 0 && i < nx && j > 0 && j < ny) continue; // border points of the x–y face only
+            v.set(box.min.x + (box.max.x - box.min.x) * i / nx, box.min.y + (box.max.y - box.min.y) * j / ny, q & 1 ? box.max.z : box.min.z).applyMatrix4(m.matrixWorld).divideScalar(CM);
             for (const w of others) {
               // only along the wall's own length: in an L-shaped room (a shaft in the corner) the plane of a short wall
               // runs across the room and through the doorway

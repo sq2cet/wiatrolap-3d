@@ -283,7 +283,15 @@ const inBox = (B, p) => { const dx = p.x - B.cx, dy = p.z - B.cy, c = Math.cos(B
   return p.y > B.y0 && p.y < B.y1 && Math.abs(dx * c - dy * s) < B.hw - 0.3 && Math.abs(dx * s + dy * c) < B.hd - 0.3; };
 // the solids are collected once per door-stop pass (doorBlockPrep) — the pass tests many points
 let doorSolids = [];
-room.doorBlockPrep = () => { doorSolids = []; for (const it of items.values()) { const l = lay(it.id); if (l.hidden || l.parent || it.def.wall || it.def.ceiling) continue; doorSolids.push(...boxes(it.id, l)); } };
+room.doorBlockPrep = () => {
+  doorSolids = [];
+  for (const it of items.values()) {
+    const l = lay(it.id); if (l.hidden || l.parent || it.def.wall) continue;
+    // ceiling items: only an unfolded attic ladder reaches down into the door's swing — its rigid parts, as boxes
+    if (it.def.ceiling) { it.model.traverse(o => { const h = o.userData.hinge; if (h?.parts && jointVal(it, o) > 0) for (const p of h.parts()) doorSolids.push(obbOf(p, jointBox(p)).A); }); continue; }
+    doorSolids.push(...boxes(it.id, l));
+  }
+};
 room.doorBlock = p => doorSolids.some(B => inBox(B, p));
 function fitDoor() { room.fitDoorStops(state); syncSliders(); }
 // All obstacles (furniture ids, or the name of a room obstacle: 'parapet', 'ściana' — a shaft) that piece `id` placed as `l` runs into.
@@ -330,21 +338,34 @@ function jointBlocked(it, o) {
   if (parts) { for (const p of parts) { const r = partBlocked(it, p, o.userData.hinge); if (r) return r; } return null; }
   return partBlocked(it, o, o.userData.hinge);
 }
-function partBlocked(it, o, hinge) {
-  const lb = jointBox(o); if (lb.isEmpty()) return null;
+// Box lb (local frame of o) → its 8 world corners (cm) and the floor projection as a rectangle aligned to o's x axis —
+// built from all 8 corners, so it also works for tilted parts (sofa storage lid, attic ladder segments)
+function obbOf(o, lb) {
   o.updateWorldMatrix(true, false);
   const mw = o.matrixWorld, pts = [];
   for (const x of [lb.min.x, lb.max.x]) for (const y of [lb.min.y, lb.max.y]) for (const z of [lb.min.z, lb.max.z])
     pts.push(new THREE.Vector3(x, y, z).applyMatrix4(mw).divideScalar(CM));
-  const tol = 0.3;
-  if (pts.some(p => p.x < RB.x0 - tol || p.x > RB.x1 + tol || p.z < RB.y0 - tol || p.z > RB.y1 + tol)) return 'ściana';
-  if (hinge.wallsOnly) return null; // laptop lid: checking walls is enough
-  // floor projection of the part as a rectangle aligned to its x axis — built from all 8 corners, so it also works
-  // for tilted parts (sofa storage lid)
   const ex = new THREE.Vector3(1, 0, 0).transformDirection(mw), a = Math.atan2(-ex.z, ex.x), ca = Math.cos(a), sa = Math.sin(a);
   const us = pts.map(p => p.x * ca - p.z * sa), vs = pts.map(p => p.x * sa + p.z * ca), ys = pts.map(p => p.y);
   const u0 = Math.min(...us), u1 = Math.max(...us), v0 = Math.min(...vs), v1 = Math.max(...vs), um = (u0 + u1) / 2, vm = (v0 + v1) / 2;
-  const A = { cx: um * ca + vm * sa, cy: -um * sa + vm * ca, hw: (u1 - u0) / 2, hd: (v1 - v0) / 2, a, y0: Math.min(...ys), y1: Math.max(...ys) };
+  return { pts, A: { cx: um * ca + vm * sa, cy: -um * sa + vm * ca, hw: (u1 - u0) / 2, hd: (v1 - v0) / 2, a, y0: Math.min(...ys), y1: Math.max(...ys) } };
+}
+// room door leaves at their current angle, as boxes (attic ladder vs the garage door)
+const _lb = new THREE.Box3();
+function leafBoxes() {
+  return room.hinged.filter(l => l.userData.hinge?.kind === 'door').map(l => {
+    _lb.makeEmpty(); l.updateWorldMatrix(true, true); const inv = l.matrixWorld.clone().invert();
+    l.traverse(m => { if (m.isMesh) { if (!m.geometry.boundingBox) m.geometry.computeBoundingBox(); _lb.union(_b3.copy(m.geometry.boundingBox).applyMatrix4(_m4.multiplyMatrices(inv, m.matrixWorld))); } });
+    return obbOf(l, _lb.clone()).A;
+  });
+}
+function partBlocked(it, o, hinge) {
+  const lb = jointBox(o); if (lb.isEmpty()) return null;
+  const { pts, A } = obbOf(o, lb);
+  const tol = 0.3;
+  if (pts.some(p => p.x < RB.x0 - tol || p.x > RB.x1 + tol || p.z < RB.y0 - tol || p.z > RB.y1 + tol)) return 'ściana';
+  if (hinge.wallsOnly) return null; // laptop lid: checking walls is enough
+  if (it.def.ceiling) for (const B of leafBoxes()) if (vOver(A, B) && obbHit(A, B)) return 'drzwi'; // ladder vs door leaves
   const par = lay(it.id).parent;
   for (const other of items.values()) {
     const lo = lay(other.id);
@@ -794,7 +815,7 @@ canvas.addEventListener('pointermove', e => {
   updateGizmo(); renderSel();
 });
 function endPointer(e) {
-  if (mode) { controls.enabled = true; save(); mode = null; renderSel(); return; }
+  if (mode) { const jt = mode.kind === 'joint'; controls.enabled = true; mode = null; if (jt) fitDoor(); save(); renderSel(); return; } // a joint (attic ladder) may change the door stops
   if (!down || e.button !== 0 || down.b !== 0) return;
   if (Math.hypot(e.clientX - down.x, e.clientY - down.y) > 5) return;
   setPtr(e);
@@ -1072,7 +1093,7 @@ panel.addEventListener('click', e => {
       const r = jointObj(it, k); if (!r) continue; const rh = r.userData.hinge;
       storeJoint(it.id, k, stepJoint(it, r, rh.check ? jointObj(it, rh.check) : r, jointVal(it, r), 0));
     }
-    const v = moveJoint(it, o, to); storeJoint(it.id, h.key, v); linkJoints(it, h.key);
+    const v = moveJoint(it, o, to); storeJoint(it.id, h.key, v); linkJoints(it, h.key); fitDoor();
     lastBlock = v < to ? (jointBlocked(it, (setJoint(o, v + 1), o)) || '') : ''; setJoint(o, v);
     renderSel(true); save(); return;
   }
