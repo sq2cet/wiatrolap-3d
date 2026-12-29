@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { floorTexture, wallTileTexture, keep, disposeTree } from './textures.js';
-import { maskMaterial, STENCIL } from './outside.js';
+import { maskMaterial, STENCIL, doorRef } from './outside.js';
 
 const CM = 0.01;
 
@@ -502,7 +502,7 @@ export class Room {
     const thr = at(new THREE.Mesh(new THREE.PlaneGeometry(o.width * CM, (t + 2) * CM), this.floorMat), (u0 + u1) / 2, 0.05, -t / 2);
     thr.rotation.x = -Math.PI / 2; thr.receiveShadow = true; floorStripUV(thr, w); g.add(thr); this.strips.push(thr);
     // opening mask: the corridor is visible through it
-    const mk = at(new THREE.Mesh(new THREE.PlaneGeometry((o.width - 2 * jw) * CM, (H - jw) * CM), maskMaterial(STENCIL.door)), (u0 + u1) / 2, (H - jw) / 2, -t / 2);
+    const mk = at(new THREE.Mesh(new THREE.PlaneGeometry((o.width - 2 * jw) * CM, (H - jw) * CM), maskMaterial(doorRef(this.cfg.openings, o))), (u0 + u1) / 2, (H - jw) / 2, -t / 2);
     mk.renderOrder = 1; g.add(mk);
 
     // door leaf
@@ -651,7 +651,7 @@ export class Room {
     const hd = at(new THREE.Mesh(new THREE.PlaneGeometry(o.width * CM, t * CM), m), (u0 + u1) / 2, H - e, -t / 2); hd.rotation.x = Math.PI / 2; hd.receiveShadow = true; g.add(hd);
     const thr = at(new THREE.Mesh(new THREE.PlaneGeometry(o.width * CM, t * CM), this.floorMat), (u0 + u1) / 2, 0.05, -t / 2);
     thr.rotation.x = -Math.PI / 2; thr.receiveShadow = true; floorStripUV(thr, w); g.add(thr); this.strips.push(thr);
-    const mk = at(new THREE.Mesh(new THREE.PlaneGeometry(o.width * CM, H * CM), maskMaterial(STENCIL.door)), (u0 + u1) / 2, H / 2, -t + 0.2);
+    const mk = at(new THREE.Mesh(new THREE.PlaneGeometry(o.width * CM, H * CM), maskMaterial(doorRef(this.cfg.openings, o))), (u0 + u1) / 2, H / 2, -t + 0.2);
     mk.renderOrder = 1; g.add(mk);
     return g;
   }

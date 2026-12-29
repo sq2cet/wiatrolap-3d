@@ -13,7 +13,7 @@ import { Room, leafList, DOOR_STYLES, DOOR_COLORS, HANDLE_COLORS, FRAME_COLORS, 
 import { FLOORS, WALL_TILES, floorThumb, setAniso, disposeTree } from './textures.js';
 import { CATALOG } from './furniture/index.js';
 import { mirrorHooks } from './furniture/wiatrolap.js';
-import { Outside, TERRACES } from './outside.js';
+import { Outside, TERRACES, doorRef } from './outside.js';
 
 {
 const CM = 0.01, DEG = Math.PI / 180;
@@ -164,7 +164,7 @@ const outside = (() => {
   if (winO) { const w = room.walls[winO.wall], u = winO.offset + winO.width / 2; win = { cx: (w.a[0] + w.d[0] * u) * CM, cz: (w.a[1] + w.d[1] * u) * CM, t: w.t * CM, deck: (ROOM.outside?.deckShift || 0) * CM, deckW: ROOM.outside?.deckW && ROOM.outside.deckW * CM, deckD: ROOM.outside?.deckD && ROOM.outside.deckD * CM }; }
   const doors = halls.map(o => {
     const dw = room.walls[o.wall], du = o.offset + o.width / 2;
-    return { x: (dw.a[0] + dw.d[0] * du - dw.n[0] * dw.t) * CM, z: (dw.a[1] + dw.d[1] * du - dw.n[1] * dw.t) * CM, rot: Math.atan2(-dw.n[1], dw.n[0]), H: H * CM, floor: o.hallFloor && FLOORS.find(f => f.id === o.hallFloor) };
+    return { x: (dw.a[0] + dw.d[0] * du - dw.n[0] * dw.t) * CM, z: (dw.a[1] + dw.d[1] * du - dw.n[1] * dw.t) * CM, rot: Math.atan2(-dw.n[1], dw.n[0]), H: H * CM, floor: o.hallFloor && FLOORS.find(f => f.id === o.hallFloor), ref: doorRef(ROOM.openings, o) };
   });
   return new Outside(scene, { win, doors });
 })();

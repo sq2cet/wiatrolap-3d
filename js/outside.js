@@ -6,6 +6,10 @@ import { rng } from './textures.js';
 
 const CM = 0.01;
 export const STENCIL = { window: 1, door: 2 };
+// Each room door / passage has its own stencil value (door, door + 1, …): a corridor box is drawn only through its own
+// opening — otherwise, with the camera standing inside one box (cutaway view from behind a wall), that box's walls
+// showed through the other opening and hid what is behind it
+export const doorRef = (openings, o) => STENCIL.door + openings.filter(x => (x.type === 'door' || x.type === 'passage') && !x.exterior).indexOf(o);
 
 // Opening mask material: writes the stencil, draws no colour
 export function maskMaterial(ref) {
@@ -345,7 +349,7 @@ export class Outside {
     const L = 3.6, Wd = 1.5, H = d.H;
     // polygon offset: the box's bottom face lies 2 mm under the corridor floor — pushed back in depth so it never covers
     // the floor (with a coarse depth buffer the corridor looked all white behind the door at some camera angles)
-    const wall = through(new THREE.MeshStandardMaterial({ color: 0xe9e5de, emissive: 0xe9e5de, emissiveIntensity: 0.32, roughness: 0.9, side: THREE.BackSide, polygonOffset: true, polygonOffsetFactor: 4, polygonOffsetUnits: 4 }), STENCIL.door);
+    const wall = through(new THREE.MeshStandardMaterial({ color: 0xe9e5de, emissive: 0xe9e5de, emissiveIntensity: 0.32, roughness: 0.9, side: THREE.BackSide, polygonOffset: true, polygonOffsetFactor: 4, polygonOffsetUnits: 4 }), d.ref);
     const box = late(new THREE.Mesh(new THREE.BoxGeometry(Wd, H, L), wall));
     box.position.set(-Wd / 2, H / 2, 0); g.add(box);
     // floor: d.floor = a tile from FLOORS (assets/plytki, texture block d.floor.size cm — the garage), otherwise vinyl
@@ -355,12 +359,12 @@ export class Outside {
     map.colorSpace = THREE.SRGBColorSpace;
     for (const t of [map]) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; t.repeat.set(1 / rep[0], 1 / rep[1]); }
     // unlit like the corridor walls: the hall spot right above it would otherwise bleach the planks to beige
-    const fl = new THREE.MeshBasicMaterial({ map, color: 0xe2e2e2 }); through(fl, STENCIL.door);
+    const fl = new THREE.MeshBasicMaterial({ map, color: 0xe2e2e2 }); through(fl, d.ref);
     const floor = late(new THREE.Mesh(new THREE.PlaneGeometry(Wd, L), fl)); floor.rotation.x = -Math.PI / 2; floor.position.set(-Wd / 2, 0.002, 0);
     floor.geometry.attributes.uv.array.forEach((v, i, a) => { a[i] = i % 2 ? v * L * 100 : v * Wd * 100; });
     g.add(floor);
     // ceiling light
-    const lampM = through(new THREE.MeshBasicMaterial({ color: 0xfff3df }), STENCIL.door);
+    const lampM = through(new THREE.MeshBasicMaterial({ color: 0xfff3df }), d.ref);
     const pl = late(new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.04, 32), lampM)); pl.position.set(-Wd / 2, H - 0.03, 0); g.add(pl);
     // corridor walls are rotated like the door wall: local x = into the corridor
     g.position.set(d.x, 0, d.z); g.rotation.y = d.rot;
