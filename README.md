@@ -16,7 +16,8 @@ door to the garage and an open passage to the hall on the long walls, a 200 cm n
 room has artificial light only; the open entrance door shows the landscape. Electrical boxes from the construction
 photos (switches fixed, sockets movable; three boxes removed by the owner). Furniture (all movable): two IKEA PAX 100 × 58 × 236 wardrobes with white
 FORSAND hinged doors filling the niche, a Monaco 80 × 150 LED-backlit mirror, and a hall set — a bench with a shoe
-cabinet and an upholstered seat plus a wall panel with a shelf and hooks (oak + black). FAKRO LWT Super Thermo attic stairs
+cabinet and an upholstered seat plus a wall panel with a shelf and hooks (oak + black), and a BRW NORA-M console
+(walnut, black steel base, one drawer) on the garage wall opposite the mirror. FAKRO LWT Super Thermo attic stairs
 (70 × 100, 4 segments) in the ceiling: placed by the owner, the lid and the ladder unfold by dragging or from the panel and
 stop at the first obstacle.
 
@@ -134,6 +135,8 @@ assets/taras/           terrace decking tiles (engine; unused here — no terrac
 - Monaco LED mirror 80 × 150: alasta.pl product page (AGC MIROX 4 mm glass, 25 mm off the wall, polished trapezoid
   edge, 12 V LED strip behind the glass, neutral white, no built-in switch); the corner radius (~10 cm) is not given
   and was estimated from the product photo.
+- BRW NORA-M console 80 × 28 × 76.5: brw.pl product page and its dimension drawing (box 80 × 28 × 16.5, steel frame
+  76 × 24.5, box underside 60 cm above the floor); tube section, panel thickness and the pull estimated from the photos.
 - FAKRO LWT Super Thermo attic stairs, 4 segments, 70 × 100: sklep.fakro.pl product page (box 68 × 98 × 22, lid 8 cm,
   room height 258–280, C = 118 cm, steps 8 cm deep every 25 cm, step length 34 cm); the ladder angle (~67°, C taken from
   the hinge-side edge), the rail section and equal segments are assumptions; mechanism and handrail simplified.

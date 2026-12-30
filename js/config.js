@@ -80,6 +80,8 @@ export const LAYOUT = [
   { id: 'schody', type: 'fakro-lwt-70x100', x: 54.6, y: 262.2, rot: 180, drop: 1, joints: { schody: 0 } },
   // LED mirror Monaco 80 × 150 on the hall-passage wall
   { id: 'lustro', type: 'lustro-monaco', x: 198.55, y: 120, rot: -90, elev: 55 },
+  // BRW NORA-M console (owner) on the garage wall opposite the mirror, between the socket and the garage door's swing
+  { id: 'konsola', type: 'brw-nora-m', x: 14, y: 150, rot: 90 },
   // ---- sockets (box centre = elev + 4.25; raw heights from the photos minus the screed) ----
   // (the photos also show a box on the hall-passage wall ~133 from the entrance corner, under the mirror — removed by the owner)
   // garage wall, ~140 from the garage door jamb, ~47 raw

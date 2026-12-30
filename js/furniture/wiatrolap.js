@@ -1,5 +1,5 @@
-// Vestibule furniture: IKEA PAX wardrobes with FORSAND doors, the Monaco LED mirror, and the hall set (shoe bench with a
-// seat + wall panel with hooks). Origins: floor items — centre of the base, front towards +z; wall items — bottom
+// Vestibule furniture: IKEA PAX wardrobes with FORSAND doors, the Monaco LED mirror, the hall set (shoe bench with a
+// seat + wall panel with hooks) and the BRW NORA console. Origins: floor items — centre of the base, front towards +z; wall items — bottom
 // centre, wall face at z = −d/2.
 import * as THREE from 'three';
 import { Reflector } from 'three/addons/objects/Reflector.js';
@@ -201,6 +201,69 @@ export const panel = {
       hg.add(new THREE.Mesh(new THREE.TubeGeometry(arm(-1.5), 8, 0.4 * CM, 8), m.metal).translateZ(-1.5 * CM).translateY(0));
       g.add(hg);
     }
+    return shadows(g);
+  },
+};
+
+// ---------- BRW NORA-M console, walnut with a black base ----------
+// brw.pl product 341732 ("Drewniana konsola do przedpokoju z szufladą Nora-m orzech czarna podstawa", ML-5907698688549):
+// 80 × 28 × 76.5; dimension drawing: box 80 × 28 × 16.5 on a black steel frame 76 × 24.5, underside of the box 60 above
+// the floor. From the photos: one drawer across the whole front, finely fluted walnut, a slim black pull recessed in its
+// top edge; square tube legs with a rectangle of rails under the box and floor rails at the ends and along the back.
+// Tube section 2 cm, panel thickness 1.8, pull 15 × 1.2 — estimated from the photos.
+let walnutTex = null;
+function walnutMap() { // walnut decor: straight dark grain, drawn once (seeded); streaks along v
+  if (walnutTex) return walnutTex;
+  const cv = document.createElement('canvas'); cv.width = 256; cv.height = 512; const x = cv.getContext('2d'), R = rng(77);
+  x.fillStyle = '#6a4630'; x.fillRect(0, 0, 256, 512);
+  for (let i = 0; i < 160; i++) {
+    const x0 = R() * 256, a = 1 + R() * 4, f = 0.008 + R() * 0.02, ph = R() * 6.3, dark = R() < 0.6;
+    x.strokeStyle = dark ? `rgba(40,24,14,${0.12 + R() * 0.28})` : `rgba(160,112,74,${0.08 + R() * 0.2})`; x.lineWidth = 0.6 + R() * 2.4;
+    x.beginPath(); for (let py = -10; py <= 522; py += 8) { const xx = x0 + a * Math.sin(py * f + ph); py < 0 ? x.moveTo(xx, py) : x.lineTo(xx, py); } x.stroke();
+  }
+  const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace;
+  return (walnutTex = keep(t));
+}
+let NM = null;
+function noraMats() {
+  if (NM) return NM;
+  NM = {
+    walnut: new THREE.MeshStandardMaterial({ map: walnutMap(), roughness: 0.6 }),
+    steel: new THREE.MeshStandardMaterial({ color: 0x1b1c1e, roughness: 0.5, metalness: 0.55 }),
+  };
+  for (const m of Object.values(NM)) keep(m);
+  return NM;
+}
+const NW = 80, ND = 28, NH = 76.5, NB = 16.5, NFW = 76, NFD = 24.5, NT = 1.8, TUBE = 2;
+export const nora = {
+  id: 'brw-nora-m', name: 'Konsola BRW NORA-M 80 × 28 × 76,5 (orzech, czarna podstawa, szuflada)',
+  dims: { w: NW, d: ND, h: NH },
+  actions: [{ key: 'szuflada', label: 'Szuflada', on: 'Wysuń', off: 'Wsuń' }],
+  build() {
+    const m = noraMats(), w = m.walnut, s = m.steel, g = new THREE.Group(), y0 = NH - NB, zf = ND / 2;
+    // steel frame: four legs up to the box, a rail rectangle under it, floor rails at both ends and along the back
+    const fx = NFW / 2 - TUBE / 2, fz = NFD / 2 - TUBE / 2;
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) box(g, TUBE, y0, TUBE, sx * fx, y0 / 2, sz * fz, s, { r: 0.2 });
+    for (const sz of [-1, 1]) box(g, NFW - 2 * TUBE, TUBE, TUBE, 0, y0 - TUBE / 2, sz * fz, s);
+    for (const sx of [-1, 1]) box(g, TUBE, TUBE, NFD - 2 * TUBE, sx * fx, y0 - TUBE / 2, 0, s);
+    for (const sx of [-1, 1]) box(g, TUBE, TUBE, NFD - 2 * TUBE, sx * fx, TUBE / 2, 0, s);
+    box(g, NFW - 2 * TUBE, TUBE, TUBE, 0, TUBE / 2, -fz, s);
+    // box: top, bottom, sides, back (grain along the length)
+    box(g, NW, NT, ND, 0, NH - NT / 2, 0, w, { r: 0.2, along: 'u' });
+    box(g, NW, NT, ND, 0, y0 + NT / 2, 0, w, { along: 'u' });
+    for (const sx of [-1, 1]) box(g, NT, NB - 2 * NT, ND, sx * (NW / 2 - NT / 2), y0 + NB / 2, 0, w);
+    box(g, NW - 2 * NT, NB - 2 * NT, 0.6, 0, y0 + NB / 2, -zf + 0.3, w, { along: 'u' });
+    // drawer: fluted front between the sides, a pull slot in its top edge, the drawer box behind it
+    const dw = NW - 2 * NT - 0.4, dh = NB - 2 * NT - 0.4, yc = y0 + NB / 2;
+    const j = joint(g, 0, 0, 0, { key: 'szuflada', slide: true, max: 22 });
+    box(j, dw, dh, 1.6, 0, yc, zf - 0.8, w, { along: 'u' });
+    const n = Math.floor(dw / 1.2);
+    for (let i = 0; i < n; i++) {
+      const l = new THREE.Mesh(new THREE.CylinderGeometry(0.5 * CM, 0.5 * CM, (dh - 0.6) * CM, 6, 1, false, -Math.PI / 2, Math.PI), w);
+      l.position.set((-dw / 2 + (i + 0.5) * dw / n) * CM, yc * CM, zf * CM); l.scale.z = 0.35; j.add(l);
+    }
+    box(j, 15, 1.2, 0.5, 0, yc + dh / 2 - 1.2, zf + 0.15, s);
+    box(j, dw - 2, dh - 1, ND - 4, 0, yc - 0.3, zf - 1.6 - (ND - 4) / 2, w, { along: 'u' });
     return shadows(g);
   },
 };
